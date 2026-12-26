@@ -1,10 +1,10 @@
-<!-- <div align = "center">
+ <div align = "center">
     
-<h3><code>💻 dhruvg029@github ~ $ ./contributions.sh</code></h3>
+<!-- <h3><code>💻 dhruvg029@github ~ $ ./contributions.sh</code></h3>
 <img src="./svgs/contrib-heatmap.svg" width="860" />
 
 <br>
-<hr> -->
+<hr>  -->
 
 <h3><code>👨 dhruvg029@github ~ $ whoami</code></h3>
 
