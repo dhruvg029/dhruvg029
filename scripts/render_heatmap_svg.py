@@ -47,11 +47,11 @@ def level_for(count):
         return 0
     if count <= 5:
         return 1
-    if count <= 10:
-        return 2
     if count <= 15:
+        return 2
+    if count <= 30:
         return 3
-    if count <= 20:
+    if count <= 50:
         return 4
     return 5
 
