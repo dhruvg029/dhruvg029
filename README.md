@@ -32,6 +32,12 @@ Compassionate and dedicated individual with more than 4 years of industrial and 
  
 <hr>
 
+<h3 align="center"><code>🌐 dhruvg029@github ~ $ ./projects-and-repos.sh</code></h3>
+
+<a href="https://github.com/dhruvg029/GenerativeAI-Bootcamp"><img src="./svgs/repo-GenerativeAI-Bootcamp.svg" width="33.333%" alt="GenerativeAI-Bootcamp" /></a><a href="https://github.com/dhruvg029/ML-Deployment-Bootcamp"><img src="./svgs/repo-ML-Deployment-Bootcamp.svg" width="33.333%" alt="ML-Deployment-Bootcamp" /></a><a href="https://github.com/dhruvg029/Data-Science-Bootcamp"><img src="./svgs/repo-Data-Science-Bootcamp.svg" width="33.333%" alt="Data-Science-Bootcamp" /></a><a href="https://github.com/dhruvg029/Automated-Cycling-Forecaster"><img src="./svgs/repo-Automated-Cycling-Forecaster.svg" width="33.333%" alt="Automated-Cycling-Forecaster" /></a><a href="https://github.com/dhruvg029/Dialysis-Treatment-Analysis"><img src="./svgs/repo-Dialysis-Treatment-Analysis.svg" width="33.333%" alt="Dialysis-Treatment-Analysis" /></a><a href="https://github.com/dhruvg029/Duolingo-Spaced-Repetition-Analysis"><img src="./svgs/repo-Duolingo-Spaced-Repetition-Analysis.svg" width="33.333%" alt="Duolingo-Spaced-Repetition-Analysis" /></a>
+
+<hr>
+
 <h3 align="center"><code>🌐 dhruvg029@github ~ $ ./socials.sh</code></h3>
 
 <table>
@@ -53,9 +59,3 @@ Compassionate and dedicated individual with more than 4 years of industrial and 
     </td>
   </tr>
 </table>
-
-<hr>
-
-<h3 align="center"><code>🌐 dhruvg029@github ~ $ ./projects-and-repos.sh</code></h3>
-
-<a href="https://github.com/dhruvg029/GenerativeAI-Bootcamp"><img src="./svgs/repo-GenerativeAI-Bootcamp.svg" width="33.333%" alt="GenerativeAI-Bootcamp" /></a><a href="https://github.com/dhruvg029/ML-Deployment-Bootcamp"><img src="./svgs/repo-ML-Deployment-Bootcamp.svg" width="33.333%" alt="ML-Deployment-Bootcamp" /></a><a href="https://github.com/dhruvg029/Data-Science-Bootcamp"><img src="./svgs/repo-Data-Science-Bootcamp.svg" width="33.333%" alt="Data-Science-Bootcamp" /></a><a href="https://github.com/dhruvg029/Automated-Cycling-Forecaster"><img src="./svgs/repo-Automated-Cycling-Forecaster.svg" width="33.333%" alt="Automated-Cycling-Forecaster" /></a><a href="https://github.com/dhruvg029/Dialysis-Treatment-Analysis"><img src="./svgs/repo-Dialysis-Treatment-Analysis.svg" width="33.333%" alt="Dialysis-Treatment-Analysis" /></a><a href="https://github.com/dhruvg029/Duolingo-Spaced-Repetition-Analysis"><img src="./svgs/repo-Duolingo-Spaced-Repetition-Analysis.svg" width="33.333%" alt="Duolingo-Spaced-Repetition-Analysis" /></a>
