@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""
+Render the profile README's cards as animated SVGs into cards/.
+
+Design: "Three Worlds", matched to avivashishta.com (paper, ink, and one colour per
+world: BUILD blue, BRAND red, LEARN yellow; Instrument Serif, Geist, Geist Mono).
+
+Every card is a standalone SVG shown through <img>, so it can only use what GitHub
+allows there: inline CSS animations, SMIL and fonts embedded as data URIs (no JS,
+no external requests). Fonts are subset WOFFs in fonts/ (SIL OFL).
+
+Live numbers come from data/contributions.json (fetch_contributions.py). The
+brand and blog numbers are set by hand below; they come from data/stats.json in
+the avivashishta.com repo.
+
+Run by .github/workflows/update-profile-art.yml after fetch_contributions.py.
+"""
+import base64
+import datetime
+import json
+import os
+import re
+from html import escape
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+DATA = os.path.join(ROOT, "data", "contributions.json")
+OUT = os.path.join(ROOT, "svgs")
+FONTS = os.path.join(ROOT, "fonts")
+PORTRAIT = os.path.join(ROOT, "svgs/dhruv-ascii.svg")
+
+# ---- brand tokens -----------------------------------------------------------
+PAPER = "#f3f3f1"
+PAPER_DEEP = "#e2e2de"
+INK = "#111111"
+INK_SOFT = "#3a3a3c"
+MUTED = "#6e6e73"
+RULE = "#dcdcd7"
+TECH = "#2f55ff"
+STUDIO = "#ef3b2d"
+LEARN = "#ffc81a"
+W = 880  # full card width, GitHub's README column at 100%
+
+SERIF = "'Instrument Serif', Georgia, serif"
+SANS = "Geist, system-ui, -apple-system, sans-serif"
+MONO = "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+
+FONT_FILES = {
+    "serif": ("Instrument Serif", "normal", 400, "serif-400.woff"),
+    "serif-i": ("Instrument Serif", "italic", 400, "serif-italic.woff"),
+    "sans": ("Geist", "normal", 400, "geist-400.woff"),
+    "sans-b": ("Geist", "normal", 600, "geist-600.woff"),
+    "mono": ("Geist Mono", "normal", 400, "geistmono-400.woff"),
+}
+
+BASE_CSS = """
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
+@keyframes nudgeup{0%,100%{transform:none}50%{transform:translate(3px,-3px)}}
+.r{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
+.f{opacity:0;animation:fade .9s ease-out both}
+.g{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .4s ease-out both}
+.live{animation:pulse 1.6s ease-in-out infinite}
+.n{transform-box:fill-box;animation:nudge 1.8s ease-in-out infinite}
+.nu{transform-box:fill-box;animation:nudgeup 1.8s ease-in-out infinite}
+@keyframes tilein{0%{opacity:0;transform:translateY(90px) scale(.6) rotate(-9deg)}55%{opacity:1;transform:translateY(-10px) scale(1.05) rotate(2deg)}75%{transform:translateY(3px) scale(.98) rotate(-.8deg)}90%{transform:translateY(-1px) scale(1.01) rotate(.2deg)}100%{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes arrowin{0%{opacity:0;transform:translateX(-30px)}60%{opacity:1;transform:translateX(6px)}100%{opacity:1;transform:none}}
+@keyframes roll{from{transform:translateY(60px)}to{transform:none}}
+@keyframes sheen{0%{transform:translateX(-260px) skewX(-20deg)}22%,100%{transform:translateX(420px) skewX(-20deg)}}
+@keyframes ring{0%{opacity:.7;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
+.ti{opacity:0;transform-box:fill-box;transform-origin:50% 60%;animation:tilein 1.1s cubic-bezier(.2,.8,.2,1) both}
+.sl{opacity:0;transform-box:fill-box;animation:slidein .6s cubic-bezier(.2,.7,.2,1) both}
+.ai{opacity:0;transform-box:fill-box;animation:arrowin .7s cubic-bezier(.2,.7,.2,1) both}
+.ro{transform-box:fill-box;animation:roll .8s cubic-bezier(.15,.8,.2,1) both}
+.sh{animation:sheen 5s ease-in-out infinite}
+.rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 1s ease-out both}
+@media (prefers-reduced-motion: reduce){.r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro,.rg{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}}
+"""
+
+
+def font_face(fonts):
+    rules = []
+    for key in fonts:
+        entries = FONT_FILES.get(key)
+        if not entries:
+            continue
+        if isinstance(entries, (str, os.PathLike)):
+            entries = (entries,)
+        for fn in entries:
+            path = os.path.join(FONTS, fn)
+            if not os.path.exists(path):
+                continue
+            with open(path, "rb") as f:
+                b64 = base64.b64encode(f.read()).decode()
+            rules.append(
+                f'@font-face{{font-family:"{key}";src:url(data:font/woff;base64,{b64}) format("woff");}}'
+            )
+    return "".join(rules)
+
+
+GAP = 12          # gap between cards, baked into the SVGs (GitHub's own spacing is uneven)
+BOTTOM = 12       # bottom padding per row, matching GAP
+COL = W / 3       # each card in a row of three is exactly a third of the column
+
+def svg(w, h, body, fonts, label, extra_css="", left=0, right=0, bottom=BOTTOM):
+    """Card of w x h drawn at x=left inside a transparent canvas, padded so rows tile exactly."""
+    if left:
+        body = f'<g transform="translate({left:.3f} 0)">{body}</g>'
+    w, h = w + left + right, h + bottom
+    css = font_face(fonts) + BASE_CSS + extra_css
+    if os.environ.get("STATIC"):  # preview: show every animation at its end state
+        css += ".r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}"
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.3f}" height="{h}" viewBox="0 0 {w:.3f} {h}" '
+        f'role="img" aria-label="{escape(label)}"><title>{escape(label)}</title>'
+        f"<style>{css}</style>{body}</svg>"
+    )
+
+
+def write(name, content):
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, name)
+    with open(path, "w") as f:
+        f.write(content)
+    print(f"wrote svgs/{name} ({len(content) // 1024} KB)")
+
+
+def d(s):  # animation delay attribute
+    return f'style="animation-delay:{s:.2f}s"'
+
+def wrap(text, n):
+    lines, line = [], ""
+    for word in text.split():
+        if line and len(line) + 1 + len(word) > n:
+            lines.append(line)
+            line = word
+        else:
+            line = f"{line} {word}".strip()
+    return lines + [line] if line else lines
+
+def text_lines(x, y, lines, lh, attrs):
+    return "".join(
+        f'<text x="{x}" y="{y + i * lh}" {attrs}>{escape(l)}</text>' for i, l in enumerate(lines)
+    )
+
+def activity(data):
+    h = 340
+    mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+    bg = "#161b22"
+    frame = "#30363d"
+    ink = "#e6edf3"
+    muted = "#7d8590"
+    rule = "#30363d"
+
+    # GitHub-inspired contribution greens (low -> peak)
+    g_empty = "#1b2420"
+    g_low = "#0e4429"
+    g_mid = "#006d32"
+    g_high = "#26a641"
+    g_peak = "#39d353"
+
+    monthly = data["monthly"][-12:]
+    best = max(monthly[:-1] or monthly, key=lambda m: m["total"])
+    top = max(best["total"], 1)
+    x0, x1, base, maxh, gap = 40, 600, 292, 140, 10
+    bw = (x1 - x0 - gap * (len(monthly) - 1)) / len(monthly)
+    bars = []
+    for i, m in enumerate(monthly):
+        total = m["total"]
+        is_best = m is best
+        ratio = total / top
+        bh = max(4, round(ratio * maxh))
+        x = x0 + i * (bw + gap)
+
+        if is_best:
+            fill, stroke = g_peak, g_peak
+        elif total == 0:
+            fill, stroke = g_empty, frame
+        elif ratio < 0.25:
+            fill, stroke = g_low, "#195c37"
+        elif ratio < 0.55:
+            fill, stroke = g_mid, "#1f7a44"
+        else:
+            fill, stroke = g_high, "#2eb84c"
+
+        label = datetime.date.fromisoformat(m["month"] + "-01").strftime("%b")
+        bars.append(
+            f'<rect class="g" style="animation-delay:{2.2 + i * 0.07:.2f}s" x="{x:.1f}" y="{base - bh}" '
+            f'width="{bw:.1f}" height="{bh}" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="1">'
+            f'<title>{label}: {total:,}</title></rect>'
+            f'<text class="f" style="animation-delay:{2.2 + i * 0.07:.2f}s" x="{x + bw / 2:.1f}" y="{base + 22}" '
+            f'text-anchor="middle" font-family="{mono}" font-size="11" fill="{muted}">{label}</text>'
+        )
+        if is_best:
+            bars.append(
+                f'<text class="p" style="animation-delay:3.2s" x="{x + bw / 2:.1f}" y="{base - bh - 10}" '
+                f'text-anchor="middle" font-family="{mono}" font-size="11" font-weight="700" fill="{g_peak}">{total:,}</text>'
+            )
+
+    cs = data["current_streak"]["length"]
+    ls = data["longest_streak"]["length"]
+    streak_note = "current streak, and the longest" if cs >= ls else f"current streak, longest {ls}"
+    total_days = len(data["days"])
+    stats = [
+        (f'{cs} <tspan font-size="22" font-weight="400" fill="{muted}">days</tspan>', streak_note),
+        (f'{data["active_days"]}<tspan font-size="22" font-weight="400" fill="{muted}"> / {total_days}</tspan>', "days with a commit"),
+        (f'{data["best_day"]["count"]}', "on the busiest day"),
+    ]
+    side = []
+    for i, (big, small) in enumerate(stats):
+        y = 104 + i * 92
+        side.append(
+            f'<g class="r" {d(2.6 + i * 0.15)}>'
+            f'<text x="650" y="{y}" font-family="{mono}" font-size="36" font-weight="700" fill="{ink}">{big}</text>'
+            f'<text x="650" y="{y + 24}" font-family="{mono}" font-size="12" fill="{muted}">{small}</text></g>'
+        )
+        if i < 2:
+            side.append(f'<rect class="f" {d(2.6)} x="650" y="{y + 44}" width="190" height="1" fill="{rule}"/>')
+    body = f"""
+<rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="14" fill="{bg}" stroke="{frame}"/>
+<text class="f" {d(1.9)} x="40" y="58" font-family="{mono}" font-size="12" letter-spacing="1" fill="{muted}">$ last-12-months dhruvg029@github</text>
+<text class="r" {d(2.0)} x="40" y="114" font-family="{mono}" font-size="44" font-weight="700" fill="{ink}">{data["total_contributions"]:,} <tspan font-size="26" font-weight="400" fill="{muted}">contributions</tspan></text>
+{''.join(bars)}
+{''.join(side)}
+"""
+    write("activity.svg", svg(W, h, body, [],
+                              f'{data["total_contributions"]:,} contributions in the last year, {cs}-day streak'))
+
+if __name__ == "__main__":
+    
+    data = json.load(open(DATA))
+    activity(data)

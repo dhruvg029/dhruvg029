@@ -17,16 +17,15 @@ Compassionate and dedicated individual with more than 4 years of industrial and 
 <table>
   <tr>
     <td valign="top" align="center">
-      <img src="./svgs/dhruv-ascii.svg" width="430" />
-      <br /><br />
-      <img src="https://github-readme-stats.shion.dev/api?username=dhruvg029&theme=gruvbox&hide_border=false&include_all_commits=false&count_private=false" width="430" />
-      <br /><br />
-      <img src="https://github-readme-stats.shion.dev/api/top-langs/?username=dhruvg029&theme=gruvbox&hide_border=false&include_all_commits=false&count_private=false&layout=compact" width="430" />
+      <img src="./svgs/dhruv-ascii.svg" width="400" />
     </td>
     <td valign="top" align="center">
-      <img src="./svgs/info-card.svg" width="490" />
-      <br /><br />
-      <img src="./svgs/stats.svg" width="490" />
+      <img src="./svgs/info-card.svg" width="530" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="./svgs/activity.svg" width="936" />
     </td>
   </tr>
 </table>
