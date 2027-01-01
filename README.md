@@ -20,7 +20,7 @@ Compassionate and dedicated individual with more than 4 years of industrial and 
       <img src="./svgs/dhruv-ascii.svg" width="400" />
     </td>
     <td valign="top" align="center">
-      <img src="./svgs/info-card.svg" width="530" />
+      <img src="./svgs/info-card.svg" width="536" />
     </td>
   </tr>
   <tr>
