@@ -205,7 +205,7 @@ def activity(data):
 
     cs = data["current_streak"]["length"]
     ls = data["longest_streak"]["length"]
-    streak_note = "current streak, and the longest" if cs >= ls else f"current streak, longest {ls}"
+    streak_note = "current streak, and the longest" if cs >= ls else f"Current streak, Longest {ls}"
     total_days = len(data["days"])
     stats = [
         (f'{cs} <tspan font-size="22" font-weight="400" fill="{muted}">days</tspan>', streak_note),
@@ -222,8 +222,19 @@ def activity(data):
         )
         if i < 2:
             side.append(f'<rect class="f" {d(2.6)} x="650" y="{y + 44}" width="190" height="1" fill="{rule}"/>')
+    
+    bg_grad = (
+        '<defs>'
+        '<linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0%" stop-color="#111722"/>'
+        '<stop offset="100%" stop-color="#0d1117"/>'
+        '</linearGradient>'
+        '</defs>'
+    )
+    
     body = f"""
-<rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="14" fill="{bg}" stroke="{frame}"/>
+    {bg_grad}
+    <rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="14" fill="url(#bgGrad)" stroke="#30363d" stroke-width="1"/>
 <text class="f" {d(1.9)} x="40" y="58" font-family="{mono}" font-size="12" letter-spacing="1" fill="{muted}">$ last-12-months dhruvg029@github</text>
 <text class="r" {d(2.0)} x="40" y="114" font-family="{mono}" font-size="44" font-weight="700" fill="{ink}">{data["total_contributions"]:,} <tspan font-size="26" font-weight="400" fill="{muted}">contributions</tspan></text>
 {''.join(bars)}
