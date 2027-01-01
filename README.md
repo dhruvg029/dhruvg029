@@ -31,19 +31,26 @@ Compassionate and dedicated individual with more than 4 years of industrial and 
   </tr>
 </table>
  
- <div align = "center">
+<hr>
 
-<h3><code>🌐 dhruvg029@github ~ $ ./socials.sh</code></h3>
+<h3 align="center"><code>🌐 dhruvg029@github ~ $ ./socials.sh</code></h3>
 
-[![Discord](https://img.shields.io/badge/Discord-%237289DA.svg?logo=discord&logoColor=white)](https://discord.gg/https://discord.com/users/@750252375138238496) [![Facebook](https://img.shields.io/badge/Facebook-%231877F2.svg?logo=Facebook&logoColor=white)](https://facebook.com/https://www.facebook.com/profile.php?id=100004517176239) [![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://instagram.com/dhruvviieee) [![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/dhruvgupta29) [![Medium](https://img.shields.io/badge/Medium-12100E?logo=medium&logoColor=white)](https://medium.com/@dhruvg029) [![Twitch](https://img.shields.io/badge/Twitch-%239146FF.svg?logo=Twitch&logoColor=white)](https://twitch.tv/dhruvg029) [![email](https://img.shields.io/badge/Email-D14836?logo=gmail&logoColor=white)](mailto:dhruvg029@gmail.com) 
-
-
-[discord]: https://discord.com/users/@750252375138238496
-[linkedin]: https://www.linkedin.com/in/dhruvgupta29/
-[facebook]: https://www.facebook.com/profile.php?id=100004517176239
-[instagram]: https://www.instagram.com/dhruvviieee/
-[kaggle]: https://www.kaggle.com/dhruvg029
-[medium]: https://medium.com/@dhruvg029
-[gmail]: mailto:dhruvg029@gmail.com
-
-</div>
+<table>
+  <tr>
+    <td valign="middle" width="52%" bgcolor="#161b22">
+      <code><b>$ dhruv ~/.links</b></code><br /><br />
+      <a href="https://discord.com/users/@750252375138238496"><img src="https://img.shields.io/badge/Discord-7289DA?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
+      <a href="https://www.facebook.com/profile.php?id=100004517176239"><img src="https://img.shields.io/badge/Facebook-1877F2?style=for-the-badge&logo=facebook&logoColor=white" alt="Facebook" /></a>
+      <a href="https://instagram.com/dhruvviieee"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" /></a>
+      <a href="https://linkedin.com/in/dhruvgupta29"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
+      <a href="https://medium.com/@dhruvg029"><img src="https://img.shields.io/badge/Medium-12100E?style=for-the-badge&logo=medium&logoColor=white" alt="Medium" /></a>
+      <a href="https://twitch.tv/dhruvg029"><img src="https://img.shields.io/badge/Twitch-9146FF?style=for-the-badge&logo=twitch&logoColor=white" alt="Twitch" /></a>
+      <a href="mailto:dhruvg029@gmail.com"><img src="https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
+    </td>
+    <td valign="middle" align="center" width="48%" bgcolor="#121212">
+      <a href="https://spotify-github-profile.kittinanx.com/api/view?uid=31akglritydvferqkz566boml3z4&redirect=true">
+        <img src="https://spotify-github-profile.kittinanx.com/api/view?uid=31akglritydvferqkz566boml3z4&cover_image=false&theme=default&show_offline=true&background_color=121212&interchange=true&profanity=false&hide_remaster=true&bar_color=4eca7e" alt="spotify-github-profile" width="380" />
+      </a>
+    </td>
+  </tr>
+</table>
