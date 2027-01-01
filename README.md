@@ -1,9 +1,16 @@
+<div align = "center">
 <h1 align="center">Hey <img src="https://raw.githubusercontent.com/SP-XD/SP-XD/refs/heads/main/images/Developer.gif" height="30px" width="30px"> I'm Dhruv Gupta</h1>
 
 <img src="https://i.pinimg.com/originals/42/b4/22/42b4229a9ec3145edaa895b2415dd720.gif" alt="Banner" width="100%" />
 
-## 📌 About Me
-- 💡 <em><em>✏️ A sentence about you and what you do.</em></em>
+<p align="center">
+  <img height="280em" src="https://www.gitskins.com/api/section/heatmap?username=dhruvg029&theme=github-dark&mode=dark" alt="dhruvg029's Activity Graph" />
+</p>
+
+<h3><code>👨 dhruvg029@github ~ $ whoami</code></h3>
+<div align = "left">
+Compassionate and dedicated individual with more than 4 years of industrial and academic experience in the field of Data Science and Artificial Intelligence, with strong knowledge in machine learning, statistical modeling, and large-scale data analytics. A team player with strong communication and leadership qualities, apart from a mindset of learning consistently. Currently exploring scalable AI solutions for real-world business problems.
+</div>
 
 ## 📊 GitHub Stats & Trophies
 <p align="center">
@@ -17,9 +24,7 @@
 <p align="center">
   <img src="https://www.gitskins.com/api/section/stats?username=dhruvg029&theme=github-dark&mode=dark" alt="Dhruv Gupta's GitHub Trophies" />
 </p>
-<p align="center">
-  <img height="280em" src="https://www.gitskins.com/api/section/heatmap?username=dhruvg029&theme=github-dark&mode=dark" alt="dhruvg029's Activity Graph" />
-</p>
+
 
 ## 🛠️ Languages & Tools
 
@@ -51,3 +56,4 @@
 <p align="center"><sub>Dhruv Gupta</sub></p>
 
 <p align="center"><sub>Dhruv Gupta · <a href="https://www.gitskins.com/readme-generator?template=community-data-science-5h56">Data Science</a> template by <a href="https://www.gitskins.com/creators/Jyotirmay-ai">@Jyotirmay-ai</a> · generated with <a href="https://www.gitskins.com/github-profile-readme-generator?utm_source=github_readme&amp;utm_medium=readme&amp;utm_campaign=footer&amp;utm_content=dhruvg029">GitSkins</a></sub></p>
+</div>
