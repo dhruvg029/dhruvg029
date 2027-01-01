@@ -25,7 +25,7 @@ Compassionate and dedicated individual with more than 4 years of industrial and 
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <img src="./svgs/activity.svg" width="936" />
+      <img src="./svgs/activity.svg" width="950" />
     </td>
   </tr>
 </table>

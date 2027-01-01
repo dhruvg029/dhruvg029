@@ -150,13 +150,16 @@ def text_lines(x, y, lines, lh, attrs):
     )
 
 def activity(data):
-    h = 340
+    h = 424
+    card_w = max(W, 920)
     mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-    bg = "#161b22"
+    bg = "#0d1117"
+    bg2 = "#111722"
+    tile_bg = "#161b22"
     frame = "#30363d"
     ink = "#e6edf3"
     muted = "#7d8590"
-    rule = "#30363d"
+    accent = "#39d353"
 
     # GitHub-inspired contribution greens (low -> peak)
     g_empty = "#1b2420"
@@ -165,10 +168,21 @@ def activity(data):
     g_high = "#26a641"
     g_peak = "#39d353"
 
+    def _short_date(iso_str):
+        dt = datetime.date.fromisoformat(iso_str)
+        fmt = "%b %#d" if os.name == "nt" else "%b %-d"
+        return dt.strftime(fmt)
+
+    def _span(streak):
+        if not streak.get("length"):
+            return "—" # or "&#8212;"
+        return f'{_short_date(streak["start"])} - {_short_date(streak["end"])}'
+
+    # ---- Left: compact 12-month bar chart ----
     monthly = data["monthly"][-12:]
     best = max(monthly[:-1] or monthly, key=lambda m: m["total"])
     top = max(best["total"], 1)
-    x0, x1, base, maxh, gap = 40, 600, 292, 140, 10
+    x0, x1, base, maxh, gap = 36, 504, 366, 185, 8
     bw = (x1 - x0 - gap * (len(monthly) - 1)) / len(monthly)
     bars = []
     for i, m in enumerate(monthly):
@@ -194,7 +208,7 @@ def activity(data):
             f'<rect class="g" style="animation-delay:{2.2 + i * 0.07:.2f}s" x="{x:.1f}" y="{base - bh}" '
             f'width="{bw:.1f}" height="{bh}" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="1">'
             f'<title>{label}: {total:,}</title></rect>'
-            f'<text class="f" style="animation-delay:{2.2 + i * 0.07:.2f}s" x="{x + bw / 2:.1f}" y="{base + 22}" '
+            f'<text class="f" style="animation-delay:{2.2 + i * 0.07:.2f}s" x="{x + bw / 2:.1f}" y="{base + 24}" '
             f'text-anchor="middle" font-family="{mono}" font-size="11" fill="{muted}">{label}</text>'
         )
         if is_best:
@@ -203,46 +217,70 @@ def activity(data):
                 f'text-anchor="middle" font-family="{mono}" font-size="11" font-weight="700" fill="{g_peak}">{total:,}</text>'
             )
 
-    cs = data["current_streak"]["length"]
-    ls = data["longest_streak"]["length"]
-    streak_note = "current streak, and the longest" if cs >= ls else f"Current streak, Longest {ls}"
-    total_days = len(data["days"])
-    stats = [
-        (f'{cs} <tspan font-size="22" font-weight="400" fill="{muted}">days</tspan>', streak_note),
-        (f'{data["active_days"]}<tspan font-size="22" font-weight="400" fill="{muted}"> / {total_days}</tspan>', "days with a commit"),
-        (f'{data["best_day"]["count"]}', "on the busiest day"),
+    # ---- Right: 2x3 stat tiles matching stats.svg ----
+    cur = data["current_streak"]
+    lng = data["longest_streak"]
+    best_day = data["best_day"]
+    n_days = max(len(data.get("days", [])), 1)
+    active_days = data["active_days"]
+    total_contrib = data["total_contributions"]
+    avg_active = data.get("avg_per_active_day", total_contrib / max(active_days, 1))
+
+    tiles = [
+        ("current streak", f'{cur["length"]:,}', " days", _span(cur), accent),
+        ("longest streak", f'{lng["length"]:,}', " days", _span(lng), ink),
+        ("contributions", f"{total_contrib:,}", "", "in the last year", ink),
+        ("active days", f"{active_days:,}", f" / {n_days}", f"{active_days / n_days:.0%} of the year", ink),
+        ("best day", f'{best_day["count"]:,}', "", _short_date(best_day["date"]), ink),
+        ("avg / active day", f"{avg_active:,.1f}", "", "contributions", ink),
     ]
-    side = []
-    for i, (big, small) in enumerate(stats):
-        y = 104 + i * 92
-        side.append(
-            f'<g class="r" {d(2.6 + i * 0.15)}>'
-            f'<text x="650" y="{y}" font-family="{mono}" font-size="36" font-weight="700" fill="{ink}">{big}</text>'
-            f'<text x="650" y="{y + 24}" font-family="{mono}" font-size="12" fill="{muted}">{small}</text></g>'
+
+    grid_x = card_w - 36 - (165 * 2 + 14)
+    grid_y = 36
+    tile_w, tile_h, t_gap = 165, 114, 14
+    tile_svg = []
+    for i, (label, val_str, suffix, caption, val_color) in enumerate(tiles):
+        col, row = i % 2, i // 2
+        tx = grid_x + col * (tile_w + t_gap)
+        ty = grid_y + row * (tile_h + t_gap)
+        tile_svg.append(
+            f'<g class="r" {d(2.3 + i * 0.08)}>'
+            f'<rect x="{tx}" y="{ty}" width="{tile_w}" height="{tile_h}" rx="10" '
+            f'fill="{tile_bg}" stroke="{frame}" stroke-width="1"/>'
+            f'<text x="{tx + 14}" y="{ty + 28}" font-family="{mono}" font-size="11" fill="{muted}">$ {label}</text>'
+            f'<text x="{tx + 14}" y="{ty + 72}" font-family="{mono}" font-size="28" font-weight="700" fill="{val_color}">'
+            f'{val_str}<tspan font-size="13" font-weight="400" fill="{muted}">{suffix}</tspan></text>'
+            f'<text x="{tx + 14}" y="{ty + 98}" font-family="{mono}" font-size="11" fill="{muted}">{caption}</text>'
+            f'</g>'
         )
-        if i < 2:
-            side.append(f'<rect class="f" {d(2.6)} x="650" y="{y + 44}" width="190" height="1" fill="{rule}"/>')
-    
+
     bg_grad = (
-        '<defs>'
+        "<defs>"
         '<linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0%" stop-color="#111722"/>'
-        '<stop offset="100%" stop-color="#0d1117"/>'
-        '</linearGradient>'
-        '</defs>'
+        f'<stop offset="0%" stop-color="{bg2}"/>'
+        f'<stop offset="100%" stop-color="{bg}"/>'
+        "</linearGradient>"
+        "</defs>"
     )
-    
+
     body = f"""
     {bg_grad}
-    <rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="14" fill="url(#bgGrad)" stroke="#30363d" stroke-width="1"/>
-<text class="f" {d(1.9)} x="40" y="58" font-family="{mono}" font-size="12" letter-spacing="1" fill="{muted}">$ last-12-months dhruvg029@github</text>
-<text class="r" {d(2.0)} x="40" y="114" font-family="{mono}" font-size="44" font-weight="700" fill="{ink}">{data["total_contributions"]:,} <tspan font-size="26" font-weight="400" fill="{muted}">contributions</tspan></text>
-{''.join(bars)}
-{''.join(side)}
-"""
+    <rect x="0.5" y="0.5" width="{card_w - 1}" height="{h - 1}" rx="14" fill="url(#bgGrad)" stroke="{frame}" stroke-width="1"/>
+    <text class="f" {d(1.9)} x="36" y="54" font-family="{mono}" font-size="12" letter-spacing="1" fill="{muted}">$ last-12-months dhruvg029@github</text>
+    <text class="r" {d(2.0)} x="36" y="110" font-family="{mono}" font-size="44" font-weight="700" fill="{ink}">{total_contrib:,} <tspan font-size="24" font-weight="400" fill="{muted}">contributions</tspan></text>
+    {''.join(bars)}
+    {''.join(tile_svg)}
+    """
     write(
-        "activity.svg", 
-        svg(W, h, body, [], f'{data["total_contributions"]:,} contributions in the last year, {cs}-day streak', bottom = 0)
+        "activity.svg",
+        svg(
+            card_w,
+            h,
+            body,
+            [],
+            f'{total_contrib:,} contributions in the last year, {cur["length"]}-day streak',
+            bottom=0,
+        ),
     )
 
 if __name__ == "__main__":
