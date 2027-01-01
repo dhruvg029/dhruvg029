@@ -283,7 +283,68 @@ def activity(data):
         ),
     )
 
+MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+BG = "#0d1117"
+BG2 = "#111722"
+FRAME = "#30363d"
+INK = "#e6edf3"
+INK_SOFT = "#c9d1d9"
+MUTED = "#7d8590"
+ACCENT = "#39d353"
+
+REPO_W, REPO_H = 880 / 3 - 8, 176
+REPOS = [
+    ("GenerativeAI-Bootcamp", "Materials and resources related to Generative AI terminologies", "LLMs, Langchain, Langgraph, MCP", ACCENT),
+    ("ML-Deployment-Bootcamp", "Resources related to deployment of ML and AI Models and learn about cloud related terminologies.", "AWS, Azure, Docker", ACCENT),
+    ("Data-Science-Bootcamp", "The treasure of practical implementations needed for Data Science and AI.", "Python, ML, DL, Images", ACCENT),
+    ("Automated-Cycling-Forecaster", "An end-to-end Machine Learning project for cycling data in Flanders, Belgium.", "Docker, MLFlow, Airflow, AWS", ACCENT),
+    ("Dialysis-Treatment-Analysis", "Check how the features between treatments influence the number of days hospitalized for kidney patients.", "R, Statistical Analysis", ACCENT),
+    ("Duolingo-Spaced-Repetition-Analysis", "Analysis for the spaced repetition Duolingo dataset for learning experience of the users.", "Python, Regression", ACCENT),
+]
+
+def repo_card(i, name, desc, lang, color, stars=0):
+    delay = 4.6 + i * 0.12
+    meta = f"{lang} &#183; &#9733; {stars}" if stars else f"{lang} &#183; live"
+    grad_id = f"repoBg{i}"
+    body = f"""
+<defs>
+  <linearGradient id="{grad_id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="{BG2}"/>
+    <stop offset="100%" stop-color="{BG}"/>
+  </linearGradient>
+</defs>
+<rect x="0.5" y="0.5" width="{REPO_W - 1}" height="{REPO_H - 1}" rx="14"
+      fill="url(#{grad_id})" stroke="{FRAME}" stroke-width="1"/>
+<g class="r" {d(delay)}>
+  <rect x="24" y="29" width="8" height="8" rx="2" fill="{color}"/>
+  <text x="40" y="39" font-family="{MONO}" font-weight="600" font-size="16" fill="{INK}">{escape(name)}</text>
+  {text_lines(24, 70, wrap(desc, 34), 20, f'font-family="{MONO}" font-size="13" fill="{INK_SOFT}"')}
+  <text x="24" y="{REPO_H - 22}" font-family="{MONO}" font-size="12" fill="{MUTED}">{meta}</text>
+</g>
+"""
+    write(
+        f"repo-{name}.svg",
+        svg(REPO_W, REPO_H, body, [], f"{name}: {desc}", left=1, right=1, bottom=0),
+    )
+
+def repo_stars():
+    stars = {}
+    try:
+        import requests
+
+        for name, *_ in REPOS:
+            r = requests.get(f"https://api.github.com/repos/dhruvg029/{name}", timeout=10)
+            if r.ok:
+                stars[name] = r.json().get("stargazers_count", 0)
+    except Exception as e:  # offline: keep going without stars
+        print(f"stars unavailable: {e}")
+    return stars
+
 if __name__ == "__main__":
     
     data = json.load(open(DATA))
     activity(data)
+
+    stars = repo_stars()
+    for i, (name, desc, lang, color) in enumerate(REPOS):
+        repo_card(i, name, desc, lang, color, stars.get(name) if name != "india-protest-map" else 0)
