@@ -229,8 +229,10 @@ def activity(data):
 {''.join(bars)}
 {''.join(side)}
 """
-    write("activity.svg", svg(W, h, body, [],
-                              f'{data["total_contributions"]:,} contributions in the last year, {cs}-day streak'))
+    write(
+        "activity.svg", 
+        svg(W, h, body, [], f'{data["total_contributions"]:,} contributions in the last year, {cs}-day streak', bottom = 0)
+    )
 
 if __name__ == "__main__":
     
