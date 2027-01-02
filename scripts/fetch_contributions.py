@@ -21,8 +21,63 @@ USERNAME = os.environ.get("GH_PROFILE_USER", "dhruvg029")
 URL = f"https://github.com/users/{USERNAME}/contributions"
 OUT_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "contributions.json")
 
+GRAPHQL_URL = "https://api.github.com/graphql"
+GRAPHQL_QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+            contributionLevel
+          }
+        }
+      }
+    }
+  }
+}
+"""
+LEVEL_MAP = {
+    "NONE": 0,
+    "FIRST_QUARTILE": 1,
+    "SECOND_QUARTILE": 2,
+    "THIRD_QUARTILE": 3,
+    "FOURTH_QUARTILE": 4,
+}
 
-def fetch_days():
+
+def fetch_days_graphql(token):
+    resp = requests.post(
+        GRAPHQL_URL,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "User-Agent": "profile-readme-bot/1.0",
+        },
+        json={"query": GRAPHQL_QUERY, "variables": {"login": USERNAME}},
+        timeout=30,
+    )
+    resp.raise_for_status()
+    payload = resp.json()
+    if "errors" in payload:
+        raise RuntimeError(f"GraphQL errors: {payload['errors']}")
+
+    cal = payload["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+    days = []
+    for week in cal["weeks"]:
+        for d in week["contributionDays"]:
+            days.append({
+                "date": d["date"],
+                "count": int(d["contributionCount"]),
+                "level": LEVEL_MAP.get(d["contributionLevel"], 0),
+            })
+    days.sort(key=lambda d: d["date"])
+    return days, cal["totalContributions"]
+
+
+def fetch_days_html():
     resp = requests.get(URL, headers={"User-Agent": "profile-readme-bot/1.0"}, timeout=30)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
@@ -39,19 +94,22 @@ def fetch_days():
             continue
         td_id = td.get("id")
         tooltip_el = soup.find("tool-tip", attrs={"for": td_id}) if td_id else None
-        text = tooltip_el.get_text(strip=True) if tooltip_el else ""
+        text = tooltip_el.get_text(" ", strip=True) if tooltip_el else ""
         if re.search(r"no contributions", text, re.I):
             count = 0
         else:
-            m = re.match(r"(\d+)", text)
-            count = int(m.group(1)) if m else 0
+            m = re.search(r"([\d,]+)", text)
+            count = int(m.group(1).replace(",", "")) if m else 0
         days.append({"date": date, "count": count, "level": int(td.get("data-level") or 0)})
 
     days.sort(key=lambda d: d["date"])
-    return days
+    return days, None
 
 
 def compute_current_streak(days):
+    if not days:
+        return 0, None, None
+
     idx = len(days) - 1
     if days[idx]["count"] == 0:
         idx -= 1  # today isn't over yet -- don't break the streak on it
@@ -111,13 +169,13 @@ def build_data(days):
         "days": days,
     }
 
-
 if __name__ == "__main__":
-    days = fetch_days()
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        days, calendar_total = fetch_days_graphql(token)
+    else:
+        days, calendar_total = fetch_days_html()
+
     data = build_data(days)
-    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
-    with open(OUT_PATH, "w") as f:
-        json.dump(data, f, indent=2)
-    print(f"wrote {OUT_PATH}: {data['total_contributions']} contributions, "
-          f"current streak {data['current_streak']['length']}, "
-          f"longest streak {data['longest_streak']['length']}")
+    if calendar_total is not None:
+        data["total_contributions"] = calendar_total
